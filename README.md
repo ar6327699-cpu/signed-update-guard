@@ -7,6 +7,8 @@ It only installs an update if it is **really from the developer**, **not modifie
 
 Course project: *Cryptography and Key Management, 047 Signed Update Downgrade Guard*.
 
+**Group:** Ahmad Pasha (2023-Bs-Cs-138) · Fahad Aziz (2023-Bs-Cs-117) · Abdul Rehman (2023-Bs-Cs-127)
+
 ---
 
 ## 🤔 What problem does it solve?

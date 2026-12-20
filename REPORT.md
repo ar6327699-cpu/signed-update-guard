@@ -271,14 +271,11 @@ Run: `python test_files/test_update_guard.py`. Each test builds its own temporar
 
 ### 7.1 Contribution log
 
-| Date | Member | Contribution |
+| Member | Roll no. | Contribution |
 |---|---|---|
-| _dd/mm/yyyy_ | _Name_ | _e.g. key generation and signer_ |
-| _dd/mm/yyyy_ | _Name_ | _e.g. verifier and update policy_ |
-| _dd/mm/yyyy_ | _Name_ | _e.g. rollback authorization and admin password_ |
-| _dd/mm/yyyy_ | _Name_ | _e.g. tests, report and CCP analysis_ |
-
-*(Fill in with your group's real names, dates and work.)*
+| Ahmad Pasha | 2023-Bs-Cs-138 | Key management: developer key pair (`key_manager.py`), password-encrypted admin key (`generate_admin_keys.py`), manifest signing (`signer.py`), key replacement tool (`replace_key.py`); signer trust and key replacement analysis |
+| Fahad Aziz | 2023-Bs-Cs-117 | Verification and update policy: signature and hash checks (`verifier.py`), version counter, staged install and recovery (`updater.py`); automated test suite and metrics |
+| Abdul Rehman | 2023-Bs-Cs-127 | Rollback and interface: admin-approved one-time rollback (`rollback.py`), GUI with live security status and logging (`main.py`); threat analysis, PBL and CCP reports, GitHub repository |
 
 ### 7.2 Version history
 
@@ -286,11 +283,11 @@ The project is kept in a Git repository. The commit history shows how the design
 
 ### 7.3 Viva preparation: one design choice and one test result per member
 
-| Design choice to explain | Matching test result |
-|---|---|
-| Why a version counter is needed even with signatures | Test 10: valid v1 blocked after v4 |
-| Why the admin key is separate from the developer key | Test 9: admin key cannot sign updates |
-| Why the admin key is password encrypted (changed condition) | Test 16: wrong password → no rollback |
-| Why install through a staging folder | Test 18: disk error → old version kept |
-| Why the counter is not lowered after a rollback | Test 11: replay blocked after rollback |
-| How key replacement works | Test 21: old key rejected, new key accepted |
+| Member | Design choice to explain | Matching test result |
+|---|---|---|
+| Ahmad Pasha | The admin key is separate from the developer key | Test 9: admin key cannot sign updates |
+| Ahmad Pasha | Keys can be replaced without resetting the counter | Test 21: old key rejected, new key accepted |
+| Fahad Aziz | A version counter is needed even with signatures | Test 10: valid v1 blocked after v4 |
+| Fahad Aziz | Installs go through a staging folder | Test 18: disk error, old version kept |
+| Abdul Rehman | A rollback is one-time and never lowers the counter | Test 11: replay blocked after rollback |
+| Abdul Rehman | The admin key is password encrypted (changed condition) | Test 16: wrong password, no rollback |
