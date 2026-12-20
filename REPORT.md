@@ -271,11 +271,15 @@ Run: `python test_files/test_update_guard.py`. Each test builds its own temporar
 
 ### 7.1 Contribution log
 
-| Member | Roll no. | Contribution |
-|---|---|---|
-| Ahmad Pasha | 2023-Bs-Cs-138 | Key management: developer key pair (`key_manager.py`), password-encrypted admin key (`generate_admin_keys.py`), manifest signing (`signer.py`), key replacement tool (`replace_key.py`); signer trust and key replacement analysis |
-| Fahad Aziz | 2023-Bs-Cs-117 | Verification and update policy: signature and hash checks (`verifier.py`), version counter, staged install and recovery (`updater.py`); automated test suite and metrics |
-| Abdul Rehman | 2023-Bs-Cs-127 | Rollback and interface: admin-approved one-time rollback (`rollback.py`), GUI with live security status and logging (`main.py`); threat analysis, PBL and CCP reports, GitHub repository |
+The work is split equally: each member owns one part of the code, its tests, one part of the PBL report and one part of the CCP report.
+
+| Area | Ahmad Pasha (2023-Bs-Cs-138) | Fahad Aziz (2023-Bs-Cs-117) | Abdul Rehman (2023-Bs-Cs-127) |
+|---|---|---|---|
+| Code | Key management: `key_manager.py`, `generate_admin_keys.py`, `signer.py`, `replace_key.py` | Verification and update policy: `verifier.py`, `updater.py` (counter, staged install, recovery) | Rollback and interface: `rollback.py`, `main.py` (GUI, security status, logging) |
+| Tests | Untrusted keys and key replacement (tests 8, 9, 21) | Modified files, old versions, failure and recovery (tests 1–7, 10, 18–20) | Rollback approval and admin password (tests 11–17) |
+| PBL report | Problem definition and data-flow diagram | Testing and evaluation, metrics | Threat analysis; responsible practice |
+| CCP report | Signer trust and key replacement | Conflicting requirements; alternatives and decision | Resource constraint and incomplete information; changed condition |
+| Shared | GitHub repository, demo and final review | GitHub repository, demo and final review | GitHub repository, demo and final review |
 
 ### 7.2 Version history
 
