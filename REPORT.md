@@ -241,7 +241,7 @@ Run: `python test_files/test_update_guard.py`. Each test builds its own temporar
 ### 5.4 Limitations (honest)
 
 1. `version_state.json` is a plain file. An attacker with write access to the install folder could lower the counter (T6). A real system needs OS permissions, a signed state file or a TPM counter.
-2. All keys are on one machine for the demo. In reality the developer and admin keys must be elsewhere.
+2. All keys are on one machine, and the demo keys are published in the group repository so members can run the demo. In reality the developer and admin keys must be kept secret and elsewhere.
 3. The demo admin password `admin123` is weak. Password-encrypted keys can be brute-forced offline if the password is weak.
 4. The security log is not tamper-evident (no hash chain or remote log).
 5. A rollback approval is tied to a version number, not to the hash of a specific package. The package must still pass the developer signature check, so this is acceptable here.
@@ -253,7 +253,7 @@ Run: `python test_files/test_update_guard.py`. Each test builds its own temporar
 ## 6. Responsible practice
 
 - **Synthetic data and isolated system.** All "applications" are harmless text files. Everything runs locally on the student's own computer. No network, no real software, no real user data.
-- **Key and secret handling.** Private keys are never uploaded (see `.gitignore`). The admin key is password encrypted. The developer and admin keys are separate (separation of duties). Old keys are backed up before replacement.
+- **Key and secret handling.** The admin key is password encrypted. The developer and admin keys are separate (separation of duties). Old keys are backed up before replacement. **Deliberate exception for the coursework:** the demo keys are committed to the group's repository so every member can run and present the demo. They are synthetic, protect nothing real, and must never be reused. In a real deployment, private keys would never be stored in a repository; they would be kept offline or in a hardware token, and a key that was ever published would be treated as compromised and replaced (`replace_key.py`).
 - **Logging.** Every selection, verification, installation, rejection, rollback, password change and key switch is written with a timestamp to `logs/security.log`, and shown in the GUI.
 - **Privacy.** No personal data is processed. The log contains local file paths, which can include the Windows user name. Logs should therefore not be shared publicly, or the paths should be shortened before sharing.
 

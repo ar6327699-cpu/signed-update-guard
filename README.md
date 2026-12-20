@@ -34,7 +34,9 @@ Only the owner has the stamp, so only they can sign. Anyone with the photo can c
 | Admin key (`admin_private_key.pem` / `admin_public_key.pem`) | The admin (password protected) | Approving a rollback / checking the approval |
 | Replacement key (`keys/replacement/`) | The company, if the old key is stolen | Switching to a new trusted key |
 
-> 🔒 **Private keys are NOT uploaded to GitHub** (see `.gitignore`). Only public keys are in the repo. See [Setup](#-setup) to create your own.
+> ⚠ **Demo keys are included on purpose** so every group member can run the full demo right after cloning. They protect nothing real. In a real product, private keys would **never** be put in a repository (see REPORT.md section 6). Never reuse these keys anywhere else.
+>
+> **Demo admin password:** `admin123`
 
 ---
 
@@ -75,34 +77,20 @@ Only the owner has the stamp, so only they can sign. Anyone with the photo can c
 Requires **Python 3.10+**.
 
 ```
+git clone https://github.com/ar6327699-cpu/signed-update-guard.git
+cd signed-update-guard
 pip install -r requirements.txt
 ```
 
-Private keys, the version state and logs are not in the repo, so set them up once.
-
-1. Create `version_state.json` in the project folder with this content:
-
-```json
-{"highest_accepted_version": 0, "installed_version": 0}
-```
-
-2. Delete `keys/public_key.pem` (the scripts refuse to overwrite an existing key), then create your own keys:
-
-```
-python key_manager.py            # developer key pair
-python generate_admin_keys.py    # admin key pair (asks you to set an admin password)
-```
-
-Then sign the demo packages with your new key:
-
-```
-python signer.py                 # folder: updates/version_1, version: 1
-python signer.py                 # folder: updates/version_4, version: 4
-```
-
-> Note: with new keys, `untrusted_key_test` and `version_4_replacement_test` are still rejected, as they should be. `altered_update_test` is a copy of `version_4` with a changed `app.txt`: after re-signing `version_4`, copy its new `manifest.json` and `manifest.sig` into `altered_update_test` so it again shows "File modified".
+That's it. Keys, demo packages and the version state are already included. The app starts at version 1.
 
 > ⚠ Do not open and re-save files inside `updates/` in an editor. Changing even the line endings changes the hash, and the package is rejected as modified.
+
+### Want your own keys instead? (optional)
+
+1. Delete `keys/private_key.pem`, `keys/public_key.pem`, `keys/admin_private_key.pem` and `keys/admin_public_key.pem`.
+2. Run `python key_manager.py` and `python generate_admin_keys.py` (sets your own admin password).
+3. Re-sign the packages: `python signer.py` for `updates/version_1` (version 1) and `updates/version_4` (version 4), then copy the new `manifest.json` and `manifest.sig` of `version_4` into `updates/altered_update_test`.
 
 ---
 

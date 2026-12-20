@@ -6,15 +6,13 @@ __pycache__/
 
 # Local runtime state and audit logs
 logs/
-version_state.json
 rollback_authorization.json
 rollback_authorization.sig
 installed_app_staging/
 installed_app_backup/
 
-# Signing keys are provisioned locally and must never be committed
-**/*private*.pem
-keys/admin_public_key.pem
+# NOTE: the demo keys in keys/ are committed on purpose so group members can
+# run the full demo. They protect nothing real. Never reuse them elsewhere.
 
 # Key bundle shared privately with group members (never commit)
 group_keys.zip
