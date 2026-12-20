@@ -15,3 +15,6 @@ installed_app_backup/
 # Signing keys are provisioned locally and must never be committed
 **/*private*.pem
 keys/admin_public_key.pem
+
+# Key bundle shared privately with group members (never commit)
+group_keys.zip
