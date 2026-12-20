@@ -1,77 +1,165 @@
-# Signed Update Guard
+# 🛡 Signed Update Guard
 
-A simulated local updater that installs an update only if its manifest is signed by a trusted Ed25519 key and every file matches its SHA-256 hash. It keeps a **highest-accepted version counter** to block old (but correctly signed) updates, and allows a downgrade only with a **separately signed admin rollback authorization**.
+A small Python project that shows how software updates can be installed **safely**.
+It only installs an update if it is **really from the developer**, **not modified**, and **not an old version**. An **admin** can approve an emergency rollback.
 
-Policy, signer trust, key replacement and the CCP comparison are in [SECURITY_POLICY.md](SECURITY_POLICY.md).
+> **Asaan alfaaz mein:** Jaise WhatsApp ya Windows ka update aata hai, waise hi ye app update install karti hai. Lekin pehle check karti hai ke update asli company ka hai, kisi ne usmein chherkhani to nahi ki, aur ye purana version to nahi. Purane version par wapas jana (rollback) sirf admin ke password se hota hai.
 
-## Files
+Course project: *Cryptography and Key Management, 047 Signed Update Downgrade Guard*.
 
-| File | Role |
-|------|------|
-| `key_manager.py` | Generates / loads the update-signing key pair |
-| `generate_admin_keys.py` | Generates the separate admin (rollback) key pair, encrypted with an admin password |
-| `signer.py` | Developer tool: builds `manifest.json` (SHA-256 of each file) and signs it into `manifest.sig` |
-| `verifier.py` | Checks the signature, manifest format, paths and file hashes |
-| `updater.py` | Update policy: verify, anti-downgrade check, staged install, version counter |
-| `rollback.py` | **Admin tool**: creates / verifies a one-time signed rollback authorization; changes the admin password |
-| `replace_key.py` | Key replacement: `new` switches to the replacement key pair, `old` switches back, `status` shows the active key |
-| `main.py` | GUI: select, verify, install, emergency rollback (verify-only), security log |
-| `version_state.json` | `highest_accepted_version` and `installed_version` |
-| `test_files/test_update_guard.py` | Automated security tests |
-| `updates/` | Demo packages: `version_1`, `version_4`, `altered_update_test`, `untrusted_key_test`, `version_4_replacement_test` |
+---
 
-## Setup
+## 🤔 What problem does it solve?
+
+Hackers attack software updates in three common ways:
+
+| Attack | Example | How this project stops it |
+|---|---|---|
+| **Modify an update** | Add a virus to a real update file | Every file has a SHA-256 hash in a signed manifest. One changed byte → rejected |
+| **Fake update** | Sign an update with the hacker's own key | Only the developer's trusted public key is accepted → rejected |
+| **Old version (downgrade)** | Re-install an old *real* update that has a known bug | A "highest accepted version" counter blocks anything older → rejected |
+
+Sometimes a new version is broken and you **need** to go back. That is the **emergency rollback**. It is allowed only with a one-time approval signed by a separate **admin key**, and that key is locked with an **admin password**.
+
+---
+
+## 🔑 Keys in simple words
+
+Think of a **private key as a stamp** and a **public key as a photo of that stamp**.
+Only the owner has the stamp, so only they can sign. Anyone with the photo can check whether a stamp is real, but cannot make a new stamp.
+
+| Key | Who owns it | Used for |
+|---|---|---|
+| Developer key (`private_key.pem` / `public_key.pem`) | The software company | Signing updates / checking updates |
+| Admin key (`admin_private_key.pem` / `admin_public_key.pem`) | The admin (password protected) | Approving a rollback / checking the approval |
+| Replacement key (`keys/replacement/`) | The company, if the old key is stolen | Switching to a new trusted key |
+
+> 🔒 **Private keys are NOT uploaded to GitHub** (see `.gitignore`). Only public keys are in the repo. See [Setup](#-setup) to create your own.
+
+---
+
+## 📁 What is in this project
+
+| File / Folder | What it does |
+|---|---|
+| `main.py` | The app (GUI): select, verify, install, emergency rollback, live security status and log |
+| `verifier.py` | Checks the signature and the hash of every file |
+| `updater.py` | Update policy: verify → block old versions → install safely → update the version counter |
+| `signer.py` | Developer tool: creates `manifest.json` (file hashes) and signs it (`manifest.sig`) |
+| `rollback.py` | Admin tool: approve a rollback, check an approval, change the admin password |
+| `replace_key.py` | Switch to the new key (`new`), back to the old key (`old`), or see which is active (`status`) |
+| `key_manager.py` | Creates / loads the developer key pair |
+| `generate_admin_keys.py` | Creates the admin key pair with a password |
+| `version_state.json` | Remembers the installed version and the highest accepted version |
+| `updates/` | Demo update packages (see below) |
+| `installed_app/` | The "installed" application files |
+| `logs/security.log` | Every security event with date and time |
+| `test_files/test_update_guard.py` | 21 automated security tests |
+| `SECURITY_POLICY.md` | Full update policy, signer trust, key replacement and CCP analysis |
+| `REPORT.md` | Project report: problem, threats, CCP, tests and metrics, responsible practice |
+
+### Demo update packages (`updates/`)
+
+| Package | What it is | Expected result |
+|---|---|---|
+| `version_1` | Real, old version | ✅ Verifies, ❌ blocked as a downgrade |
+| `version_4` | Real, current version | ✅ Installs |
+| `altered_update_test` | v4 with `app.txt` changed after signing | ❌ "File modified" |
+| `untrusted_key_test` | v4 signed by a hacker's key | ❌ "Signature INVALID" |
+| `version_4_replacement_test` | v4 signed with the new replacement key | ❌ with the old key, ✅ after `replace_key.py new` |
+
+---
+
+## ⚙ Setup
+
+Requires **Python 3.10+**.
 
 ```
 pip install -r requirements.txt
 ```
 
-Private keys are intentionally excluded from version control. To sign updates, provide a local `keys/private_key.pem` that matches `keys/public_key.pem`. If you create a new signing pair, replace the demo public key and sign packages with the new private key. Before using admin rollback, generate a local admin key pair with `python generate_admin_keys.py` and choose an admin password.
+Private keys, the version state and logs are not in the repo, so set them up once.
 
-## Run the tests
+1. Create `version_state.json` in the project folder with this content:
+
+```json
+{"highest_accepted_version": 0, "installed_version": 0}
+```
+
+2. Delete `keys/public_key.pem` (the scripts refuse to overwrite an existing key), then create your own keys:
+
+```
+python key_manager.py            # developer key pair
+python generate_admin_keys.py    # admin key pair (asks you to set an admin password)
+```
+
+Then sign the demo packages with your new key:
+
+```
+python signer.py                 # folder: updates/version_1, version: 1
+python signer.py                 # folder: updates/version_4, version: 4
+```
+
+> Note: with new keys, `untrusted_key_test` and `version_4_replacement_test` are still rejected, as they should be. `altered_update_test` is a copy of `version_4` with a changed `app.txt`: after re-signing `version_4`, copy its new `manifest.json` and `manifest.sig` into `altered_update_test` so it again shows "File modified".
+
+> ⚠ Do not open and re-save files inside `updates/` in an editor. Changing even the line endings changes the hash, and the package is rejected as modified.
+
+---
+
+## ▶ How to run
+
+### 1. Automated tests
 
 ```
 python test_files/test_update_guard.py
 ```
 
-## Demo with the GUI
+You should see `Ran 21 tests ... OK`. The tests create their own temporary keys, so they work even without the setup step.
+
+### 2. The app
 
 ```
 python main.py
 ```
 
-1. Install `updates/version_4`: accepted, the counter becomes 4.
-2. Install `updates/altered_update_test`: rejected, "File modified: app.txt".
-3. Install `updates/untrusted_key_test`: rejected, "Digital signature is INVALID".
-4. Install `updates/version_1`: rejected, "Downgrade blocked" (old but correctly signed).
-5. Click **Emergency Rollback** with `updates/version_1`. The GUI asks for a reason and the **admin password**. Enter a wrong password: rejected, "Wrong admin password".
-6. Click **Emergency Rollback** again and enter the admin password configured during local admin key setup: v1 installs, the counter stays at 4, and the one-time authorization is used up.
+1. **Select Update Folder** → `updates/version_4` → **Install Update** → status 🟢 *Up to Date*
+2. `updates/altered_update_test` → **Install Update** → 🔴 *Threat Blocked* (file modified)
+3. `updates/untrusted_key_test` → **Install Update** → 🔴 *Threat Blocked* (invalid signature)
+4. `updates/version_1` → **Install Update** → 🔴 *Threat Blocked* (downgrade)
+5. `updates/version_1` → **Emergency Rollback** → wrong password → 🔴 rejected
+6. **Emergency Rollback** again → correct admin password → 🟠 *Rolled Back* (installed v1, highest stays v4)
 
-The admin password protects the encrypted admin private key. Only the admin knows it: a user who needs a rollback asks the admin, who enters the password. The admin changes it with the separate admin tool (not available in the user GUI):
-
-```
-python rollback.py
-```
-
-Choose `3`, then enter the current and new password. Option `1` creates a rollback authorization from the command line instead of the GUI.
-
-## Key replacement demo
+### 3. Key replacement
 
 ```
 python replace_key.py status
-python replace_key.py new
+python replace_key.py new      # now version_4_replacement_test passes, version_4 fails
+python replace_key.py old      # switch back
 ```
 
-Now `updates/version_4_replacement_test` (signed with the new key) verifies, and `updates/version_4` (old key) is rejected. Switch back with:
+### 4. Change the admin password (admin only)
 
 ```
-python replace_key.py old
+python rollback.py             # choose 3
 ```
 
-## Signing a new update
+---
 
-```
-python signer.py
-```
+## 🧪 What the tests prove
 
-Enter the update folder and a version number higher than the current one.
+| Test | Proves |
+|---|---|
+| Valid update | A correctly signed update is accepted |
+| Modified file / manifest / missing file | Any change after signing is caught |
+| Untrusted key / admin key | Only the developer key can sign updates |
+| Old signed version | Downgrades are blocked even with a valid signature |
+| Rollback tests | Rollback needs admin approval, works once, and can't be forged, changed, reused or done with a wrong password |
+| Password change | The admin password can be changed, and the old one stops working |
+| Failure / recovery | A crash during install keeps the old version; a missing or broken state file blocks installs |
+| Key replacement | After switching keys, old-key updates are rejected and new-key updates are accepted |
+
+---
+
+## 📚 More detail
+
+See **[SECURITY_POLICY.md](SECURITY_POLICY.md)** for the full update policy, signer trust, the key replacement procedure, and the comparison of emergency rollback vs protection against old signed versions.

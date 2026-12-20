@@ -299,7 +299,46 @@ class UpdateGuardTests(unittest.TestCase):
         rollback.create_rollback_authorization(1, "New password", "new-secret-1")
         self.assertTrue(rollback.verify_rollback_authorization()[0])
 
-    # 6. Key replacement
+    # 6. Failure and recovery
+    def test_failed_installation_keeps_old_version(self):
+        self.assertTrue(updater.install_update(str(self.package("v1", 1)))[0])
+        installed_before = (self.tmp / "installed_app" / "app.txt").read_text()
+
+        # Simulate a crash (e.g. disk error) while copying the new files
+        with mock.patch.object(updater.shutil, "copy2", side_effect=OSError("disk error")):
+            ok, msg = updater.install_update(str(self.package("v4", 4)))
+
+        self.assertFalse(ok)
+        self.assertIn("Installation failed", msg)
+        # Old installation and version state are unchanged, no staging left over
+        self.assertEqual((self.tmp / "installed_app" / "app.txt").read_text(), installed_before)
+        self.assertEqual(self.read_state(), {
+            "highest_accepted_version": 1, "installed_version": 1
+        })
+        self.assertFalse((self.tmp / "installed_app_staging").exists())
+
+        # Recovery: retrying after the fault works
+        ok, msg = updater.install_update(str(self.package("v4_retry", 4)))
+        self.assertTrue(ok, msg)
+
+    def test_missing_version_state_fails_closed(self):
+        self.state_file.unlink()
+        with self.assertRaises(FileNotFoundError):
+            updater.install_update(str(self.package("v4", 4)))
+
+    def test_tampered_version_state_is_rejected(self):
+        self.state_file.write_text('{"highest_accepted_version": "zero"}')
+        with self.assertRaises(ValueError):
+            updater.install_update(str(self.package("v4", 4)))
+
+    def test_missing_signature_file_is_rejected(self):
+        pkg = self.package("v2", 2)
+        (pkg / "manifest.sig").unlink()
+        ok, msg = verify_update(str(pkg))
+        self.assertFalse(ok)
+        self.assertIn("missing", msg)
+
+    # 7. Key replacement
     def test_key_replacement_old_key_rejected_new_key_accepted(self):
         old_signed = self.package("v5_old_key", 5)
         self.assertTrue(verify_update(str(old_signed))[0])

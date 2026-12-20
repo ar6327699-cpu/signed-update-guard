@@ -72,7 +72,7 @@ There are two separate keys with separate jobs.
 
 ## 5. Evidence: tests
 
-Run: `python test_files/test_update_guard.py` (17 tests, all passing).
+Run: `python test_files/test_update_guard.py` (21 tests, all passing).
 
 | Brief requirement | Automated test(s) | Demo package for the GUI |
 |---|---|---|

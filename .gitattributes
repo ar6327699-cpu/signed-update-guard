@@ -1,2 +1,7 @@
 * text=auto eol=lf
 *.sig binary
+
+# Signed update packages must keep their exact bytes, or the SHA-256 hashes
+# in the signed manifests no longer match (line endings must not be changed).
+updates/** -text
+installed_app/** -text
