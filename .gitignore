@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state and audit logs
+logs/
+version_state.json
+rollback_authorization.json
+rollback_authorization.sig
+installed_app_staging/
+installed_app_backup/
+
+# Signing keys are provisioned locally and must never be committed
+**/*private*.pem
+keys/admin_public_key.pem

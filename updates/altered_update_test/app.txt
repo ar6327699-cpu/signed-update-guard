@@ -1,0 +1,3 @@
+Welcome to Signed Update Guard.
+Application Version 4.
+MALICIOUS LINE ADDED AFTER SIGNING
