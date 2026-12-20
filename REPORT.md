@@ -271,15 +271,13 @@ Run: `python test_files/test_update_guard.py`. Each test builds its own temporar
 
 ### 7.1 Contribution log
 
-The work is split equally: each member owns one part of the code, its tests, one part of the PBL report and one part of the CCP report.
+| Member | What they did |
+|---|---|
+| Ahmad Pasha (2023-Bs-Cs-138) | Made the keys and the signing tool, and the key replacement feature. Wrote the problem definition. |
+| Fahad Aziz (2023-Bs-Cs-117) | Made the update checker and the version counter that blocks old versions. Wrote and ran the tests. |
+| Abdul Rehman (2023-Bs-Cs-127) | Made the admin rollback and the app screen (GUI). Wrote the threat analysis and the CCP report. |
 
-| Area | Ahmad Pasha (2023-Bs-Cs-138) | Fahad Aziz (2023-Bs-Cs-117) | Abdul Rehman (2023-Bs-Cs-127) |
-|---|---|---|---|
-| Code | Key management: `key_manager.py`, `generate_admin_keys.py`, `signer.py`, `replace_key.py` | Verification and update policy: `verifier.py`, `updater.py` (counter, staged install, recovery) | Rollback and interface: `rollback.py`, `main.py` (GUI, security status, logging) |
-| Tests | Untrusted keys and key replacement (tests 8, 9, 21) | Modified files, old versions, failure and recovery (tests 1–7, 10, 18–20) | Rollback approval and admin password (tests 11–17) |
-| PBL report | Problem definition and data-flow diagram | Testing and evaluation, metrics | Threat analysis; responsible practice |
-| CCP report | Signer trust and key replacement | Conflicting requirements; alternatives and decision | Resource constraint and incomplete information; changed condition |
-| Shared | GitHub repository, demo and final review | GitHub repository, demo and final review | GitHub repository, demo and final review |
+All three worked together on the GitHub repository, the demo and the final review.
 
 ### 7.2 Version history
 
